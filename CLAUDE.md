@@ -63,3 +63,65 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+---
+
+## Repository Guide
+
+This section documents the repository itself for AI assistants working on it.
+
+### Purpose
+
+This repo distributes a set of behavioral guidelines (the four principles above) via two channels:
+1. **Claude Code Plugin** — installed via `/plugin install` from the marketplace
+2. **Direct CLAUDE.md** — copied into any project via `curl`
+
+### Structure
+
+```
+.claude-plugin/
+  plugin.json          # Plugin manifest: name, version, author, points to skills/
+  marketplace.json     # Marketplace listing metadata
+
+skills/
+  karpathy-guidelines/
+    SKILL.md           # Skill entrypoint: YAML frontmatter + same four principles
+
+CLAUDE.md              # The guidelines (this file) — the primary distributable artifact
+EXAMPLES.md            # Before/after examples illustrating all four principles
+README.md              # Project overview, install instructions, principle explanations
+```
+
+### Content Relationships
+
+The four principles appear in three places that must stay consistent:
+- `CLAUDE.md` — concise, directive form (the copy users embed in their projects)
+- `skills/karpathy-guidelines/SKILL.md` — identical content with YAML frontmatter for the plugin system
+- `README.md` — expanded explanatory form with rationale and examples
+
+When updating principle wording, update all three. `EXAMPLES.md` illustrates the principles but does not define them — update it separately if needed.
+
+### No Build or Test Steps
+
+This is a pure Markdown repository. There are no:
+- Package managers (no `npm install`, `pip install`, etc.)
+- Build steps
+- Test suites
+- CI/CD pipelines
+
+Verification is manual: read the changed files and confirm consistency.
+
+### Plugin System
+
+`plugin.json` declares the skill directory path (`./skills/karpathy-guidelines`). `SKILL.md` is the skill entrypoint — Claude Code reads the YAML frontmatter (`name`, `description`, `license`) then the Markdown body. If adding a new skill, add a new subdirectory under `skills/` and register it in `plugin.json`'s `skills` array.
+
+### Making Changes
+
+- **Wording edits to principles**: Update `CLAUDE.md`, `SKILL.md`, and `README.md` together.
+- **New examples**: Add to `EXAMPLES.md` only.
+- **Plugin metadata** (version bump, keywords, author): Edit `plugin.json` and `marketplace.json`.
+- **Install instructions**: Edit `README.md` only.
+
+### Branch Convention
+
+Development happens on feature branches off `main`. The default branch for AI-assisted work is specified in the session context. Always push to the designated branch.
